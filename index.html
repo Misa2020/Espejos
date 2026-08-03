@@ -1,132 +1,115 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de Espejos</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #f5f5f5;
-        }
+    <title>Calculadora Rápida | Reflexarte</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
-        .calculator {
-            background-color: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-
-        select,
-        input {
-            width: 100%;
-            padding: 8px;
-            margin-bottom: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-
-        .result {
-            margin-top: 20px;
-            padding: 15px;
-            background-color: #e9f7ef;
-            border-radius: 4px;
-        }
-
-        button {
-            background-color: #4CAF50;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #45a049;
-        }
-
-        .disabled {
-            opacity: 0.5;
-            pointer-events: none;
-        }
-    </style>
+    <!-- CSS Personalizado -->
+    <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-    <div class="calculator">
-        <h2>Calculadora de Espejos</h2>
 
-        <div class="form-group">
-            <label>Tipo de Espejo:</label>
-            <select id="tipoEspejo">
-                <option value="regular">Regular</option>
-                <option value="irregular">Irregular</option>
-            </select>
+    <div class="calculator-wrapper">
+        <div class="calc-header">
+            <h2><i class="fas fa-calculator"></i> Calculadora Rápida Reflexarte</h2>
+            <p>Ajusta los parámetros para ver el precio estimado al instante</p>
         </div>
 
-        <div class="form-group">
-            <label>Dimensiones:</label>
-            <input type="number" id="alto" placeholder="Alto (cm)" step="0.01" min="0">
-            <input type="number" id="ancho" placeholder="Ancho (cm)" step="0.01" min="0">
-        </div>
+        <div class="calc-container">
+            <!-- Columna Izquierda: Formulario -->
+            <div class="form-section">
+                <form id="calculatorForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-shapes"></i> Tipo de Espejo</label>
+                        <select id="tipoEspejo">
+                            <option value="regular">Regular</option>
+                            <option value="irregular">Irregular</option>
+                        </select>
+                    </div>
 
-        <div class="form-group">
-            <label>Marco:</label>
-            <select id="tipoMarco">
-                <option value="ninguno">Sin marco</option>
-                <option value="pvc">Marco PVC</option>
-                <option value="metal">Marco Metálico</option>
-            </select>
-        </div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-arrows-alt-v"></i> Alto (cm)</label>
+                            <input type="number" id="alto" placeholder="Ej: 170" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-arrows-alt-h"></i> Ancho (cm)</label>
+                            <input type="number" id="ancho" placeholder="Ej: 70" step="0.01" min="0">
+                        </div>
+                    </div>
 
-        <div class="form-group">
-            <label>Tipo de Instalación:</label>
-            <select id="tipoInstalacion">
-                <option value="flotante">Flotante</option>
-                <option value="soportes">Soportes sencillo</option>
-            </select>
-        </div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-border-all"></i> Marco</label>
+                            <select id="tipoMarco"></select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-thumbtack"></i> Instalación</label>
+                            <select id="tipoInstalacion">
+                                <option value="flotante">Flotante</option>
+                                <option value="soportes">Soportes sencillo</option>
+                            </select>
+                        </div>
+                    </div>
 
-        <div class="form-group" id="grupoLuces">
-            <label>Iluminación:</label>
-            <select id="tipoLuz">
-                <option value="ninguna">Sin iluminación</option>
-                <option value="simple">Un solo color</option>
-                <option value="rgb">RGB</option>
-                <option value="touch">Touch (3 tonos)</option>
-            </select>
-        </div>
+                    <div class="input-row">
+                        <div class="form-group" id="grupoLuces">
+                            <label><i class="fas fa-lightbulb"></i> Iluminación</label>
+                            <select id="tipoLuz">
+                                <option value="ninguna">Sin iluminación</option>
+                                <option value="simple">Un color</option>
+                                <option value="rgb">RGB</option>
+                                <option value="touch">Touch (3 tonos)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-paint-roller"></i> Grabado / Diseño</label>
+                            <select id="acabado">
+                                <option value="false">No</option>
+                                <option value="true">Sí (diseños)</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
 
-        <div class="form-group">
-            <label>Acabado:</label>
-            <select id="acabado">
-                <option value="sencillo">Sencillo</option>
-                <option value="arenado">Arenado (diseños)</option>
-            </select>
-        </div>
+            <!-- Columna Derecha: Resultados -->
+            <div class="result-section">
+                <div class="result-card" id="resultadoCard">
+                    <h5 class="result-title">Resumen del Pedido</h5>
+                    
+                    <div id="resumenContent">
+                        <ul class="desglose-lista" id="desgloseLista">
+                            <li><span>Base (regular)</span><span>$0.00</span></li>
+                        </ul>
 
-        <button onclick="calcularPrecio()">Calcular Precio</button>
+                        <div class="total-box">
+                            <div class="total-label">Precio Estimado</div>
+                            <div class="total-valor"><small>$</small><span id="totalValor">0.00</span></div>
+                        </div>
+                        <p class="total-nota">
+                            <i class="fas fa-shield-halved"></i> Precio referencial, sujeto a confirmación.
+                        </p>
+                    </div>
 
-        <div class="result" id="resultado">
-            El precio se mostrará aquí
+                    <div id="alertaContent" class="alert-wrapper" style="display:none;">
+                        <div class="calc-alert">Por favor, ingrese dimensiones válidas.</div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
+
+    <!-- JS Personalizado -->
     <script src="script.js"></script>
 </body>
-
 </html>

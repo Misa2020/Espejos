@@ -1,8 +1,11 @@
-// Configuración de precios base
+// ▸ Tarifas base actualizadas (Idénticas a la web principal)
 const PRECIOS = {
-    cuadradoRectangular: 30,  // Precio por m²
-    irregular: 40,            // Precio por m²
-    arenado: 43,             // Precio por m²
+    cuadradoRectangular: 25,  // Precio por m²
+    irregular: 35,            // Precio por m²
+    arenado: {                // Extra por grabado
+        base: 20,
+        porMetro: 3
+    },
     luzRgb: {
         base: 6,
         porMetro: 3.50
@@ -11,13 +14,10 @@ const PRECIOS = {
         base: 4,
         porMetro: 3.50
     },
-    botonTouch: {
-        base: 40,
-        porMetro: 5
-    },
+    botonTouch: 30,           // Valor fijo
     instalacion: {
         soportes: 6,
-        flotante: 15
+        flotante: 10
     },
     marco: {
         pvc: 4,    // por metro
@@ -25,7 +25,7 @@ const PRECIOS = {
     }
 };
 
-// Cache de elementos DOM
+// ▸ Cache de elementos DOM
 const elementos = {
     tipoEspejo: document.getElementById('tipoEspejo'),
     alto: document.getElementById('alto'),
@@ -35,10 +35,13 @@ const elementos = {
     grupoLuces: document.getElementById('grupoLuces'),
     tipoLuz: document.getElementById('tipoLuz'),
     acabado: document.getElementById('acabado'),
-    resultado: document.getElementById('resultado')
+    desgloseLista: document.getElementById('desgloseLista'),
+    totalValor: document.getElementById('totalValor'),
+    resumenContent: document.getElementById('resumenContent'),
+    alertaContent: document.getElementById('alertaContent')
 };
 
-// Funciones auxiliares
+// ▸ Funciones auxiliares
 function convertirCmAMetros(valorCm) {
     return (parseFloat(valorCm) || 0) / 100;
 }
@@ -83,9 +86,12 @@ function calcularPrecioBase(area, tipoEspejo) {
         PRECIOS.irregular * area;
 }
 
-function calcularPrecioAcabado(area, acabado) {
-    return acabado === 'arenado' ?
-        (PRECIOS.arenado - PRECIOS.cuadradoRectangular) * area : 0;
+// ACTUALIZADO: Evalúa 'true' o 'false' y usa perímetro
+function calcularPrecioAcabado(perimetro, grabado) {
+    if (grabado === 'true') {
+        return PRECIOS.arenado.base + (PRECIOS.arenado.porMetro * perimetro);
+    }
+    return 0;
 }
 
 function calcularPrecioInstalacion(tipoInstalacion) {
@@ -98,6 +104,7 @@ function calcularPrecioMarco(perimetro, tipoMarco) {
     return 0;
 }
 
+// ACTUALIZADO: Touch devuelve un valor fijo
 function calcularPrecioLuz(perimetro, tipoLuz) {
     switch (tipoLuz) {
         case 'rgb':
@@ -105,35 +112,57 @@ function calcularPrecioLuz(perimetro, tipoLuz) {
         case 'simple':
             return PRECIOS.luzUnColor.base + (PRECIOS.luzUnColor.porMetro * perimetro);
         case 'touch':
-            return PRECIOS.botonTouch.base + (PRECIOS.botonTouch.porMetro * perimetro);
+            return PRECIOS.botonTouch; // Fijo $30
         default:
             return 0;
     }
 }
 
+// ▸ Cálculo principal
 function calcularPrecio() {
     const { area, perimetro } = calcularDimensiones();
 
+    // Mostrar alerta si las medidas son inválidas
     if (area <= 0 || perimetro <= 0) {
-        elementos.resultado.innerHTML = 'Por favor, ingrese dimensiones válidas';
+        elementos.resumenContent.style.display = 'none';
+        elementos.alertaContent.style.display = 'block';
         return;
     }
+    
+    elementos.resumenContent.style.display = 'block';
+    elementos.alertaContent.style.display = 'none';
 
-    const precioTotal =
-        calcularPrecioBase(area, elementos.tipoEspejo.value) +
-        calcularPrecioAcabado(area, elementos.acabado.value) +
-        calcularPrecioInstalacion(elementos.tipoInstalacion.value) +
-        calcularPrecioMarco(perimetro, elementos.tipoMarco.value) +
-        calcularPrecioLuz(perimetro, elementos.tipoLuz.value);
+    const base = calcularPrecioBase(area, elementos.tipoEspejo.value);
+    const extraGrabado = calcularPrecioAcabado(perimetro, elementos.acabado.value);
+    const instalacion = calcularPrecioInstalacion(elementos.tipoInstalacion.value);
+    const marco = calcularPrecioMarco(perimetro, elementos.tipoMarco.value);
+    const luz = calcularPrecioLuz(perimetro, elementos.tipoLuz.value);
 
-    elementos.resultado.innerHTML = `
-        Precio total: $${precioTotal.toFixed(2)}<br>
-        Área: ${area.toFixed(2)} m²<br>
-        Perímetro: ${perimetro.toFixed(2)} metros
-    `;
+    const precioTotal = base + extraGrabado + instalacion + marco + luz;
+
+    // Construir el desglose visual
+    let itemsHtml = '';
+    itemsHtml += `<li><span>Base (${elementos.tipoEspejo.value})</span><span>$${base.toFixed(2)}</span></li>`;
+    
+    if (extraGrabado > 0) {
+        itemsHtml += `<li><span>Grabado / Diseño</span><span>$${extraGrabado.toFixed(2)}</span></li>`;
+    }
+    
+    itemsHtml += `<li><span>Instalación</span><span>$${instalacion.toFixed(2)}</span></li>`;
+    
+    if (marco > 0) {
+        itemsHtml += `<li><span>Marco</span><span>$${marco.toFixed(2)}</span></li>`;
+    }
+    
+    if (luz > 0) {
+        itemsHtml += `<li><span>Iluminación</span><span>$${luz.toFixed(2)}</span></li>`;
+    }
+
+    elementos.desgloseLista.innerHTML = itemsHtml;
+    elementos.totalValor.textContent = Math.ceil(precioTotal).toFixed(2);
 }
 
-// Event listeners
+// ▸ Event listeners
 function inicializarEventListeners() {
     elementos.tipoEspejo.addEventListener('change', () => {
         actualizarOpcionesMarco();
@@ -145,13 +174,13 @@ function inicializarEventListeners() {
         calcularPrecio();
     });
 
-    const elementosConChange = ['alto', 'ancho', 'tipoLuz', 'tipoMarco', 'acabado'];
-    elementosConChange.forEach(id => {
+    ['alto', 'ancho', 'tipoLuz', 'tipoMarco', 'acabado'].forEach(id => {
         elementos[id].addEventListener('input', calcularPrecio);
+        elementos[id].addEventListener('change', calcularPrecio);
     });
 }
 
-// Inicialización
+// ▸ Inicialización
 function inicializar() {
     actualizarOpcionesMarco();
     actualizarOpcionesLuz();
@@ -159,5 +188,4 @@ function inicializar() {
     calcularPrecio();
 }
 
-// Iniciar la aplicación cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', inicializar);
