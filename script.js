@@ -189,3 +189,35 @@ function inicializar() {
 }
 
 document.addEventListener('DOMContentLoaded', inicializar);
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    const AUTH_KEY = 'reflexarte_authenticated';
+    const SECRET_PASS = 'Riobamba2027#';
+
+    const overlay = document.getElementById('authOverlay');
+    const passInput = document.getElementById('authPassword');
+    const authBtn = document.getElementById('authBtn');
+    const errorMsg = document.getElementById('authError');
+
+    // Comprobar si ya está autenticado en este navegador
+    if (localStorage.getItem(AUTH_KEY) === 'true') {
+        overlay.style.display = 'none';
+    }
+
+    function validarAcceso() {
+        if (passInput.value === SECRET_PASS) {
+            localStorage.setItem(AUTH_KEY, 'true'); // Guarda la clave permanentemente en el navegador
+            overlay.style.display = 'none';
+        } else {
+            errorMsg.style.display = 'block';
+            passInput.value = '';
+            passInput.focus();
+        }
+    }
+
+    authBtn.addEventListener('click', validarAcceso);
+    passInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') validarAcceso();
+    });
+});
