@@ -1,7 +1,7 @@
 // ▸ Tarifas base actualizadas (Idénticas a la web principal)
 const PRECIOS = {
-    cuadradoRectangular: 27,  // Precio por m²
-    irregular: 37,            // Precio por m²
+    cuadradoRectangular: 37,  // Precio por m²
+    irregular: 47,            // Precio por m²
     arenado: {                // Extra por grabado
         base: 20,
         porMetro: 3
